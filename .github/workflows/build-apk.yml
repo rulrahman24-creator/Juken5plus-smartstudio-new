@@ -1,0 +1,42 @@
+name: Build JukenSmartStudio Debug APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Unpack JukenSmartStudio-v2.zip
+        run: |
+          rm -rf build_src
+          mkdir -p build_src
+          unzip -o JukenSmartStudio-v2.zip -d build_src
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Debug APK
+        working-directory: build_src
+        run: gradle assembleDebug --stacktrace
+
+      - name: Upload JukenSmartStudio-debug-apk
+        uses: actions/upload-artifact@v4
+        with:
+          name: JukenSmartStudio-debug-apk
+          path: build_src/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
